@@ -23,11 +23,10 @@ PMP、ITパスポート、統計検定、TOEIC L&R、マーケティング検定
   - 分割セット模試＆セット間休憩タイマー（例：PMP 60問×3セット）
   - 制限時間カウントダウン / カウントアップ / 非表示
   - 問題順シャッフル・選択肢シャッフル（**解説内の記号も自動追従**）
-- **マルチフォーマット問題パック取込**
-  - JSON（[`docs/sample-pack-template.json`](docs/sample-pack-template.json)）
-  - CSV（UTF-8 / BOM対応・Excelやスプレッドシート出力OK）
-  - Markdown / TXT（汎用形式・`第1問` / `A.〜D.` / `【正解】` / `【解説】` 形式互換）
-  - 任意：個人用 Google Apps Script 同期（[`gas/Code.gs`](gas/Code.gs)）
+- **マルチフォーマット問題パック取込 & ヘルプページ内蔵**
+  - **Word（`.docx`）**・Google ドキュメント書き出し（`.docx` / `.md` / `.txt`）・JSON（[`docs/sample-pack-template.json`](docs/sample-pack-template.json)）・CSV（UTF-8 / BOM対応）・Markdown / TXT に対応
+  - 任意：個人用 Google Apps Script 同期（[`gas/Code.gs`](gas/Code.gs)）で Google ドキュメントを変換不要で自動取得
+  - アプリ内の **「？」ヘルプページ**（`#help`）に、NotebookLM（Gemini Notebook）＋ Gemini 等での問題作成手順、コピペ用プロンプト例、スマホ完結ガイドを収録
 - **スマホ・タブレット・PCレスポンシブ & PWA対応**
   - iPhone Safari の「ホーム画面に追加」でアプリのようにオフライン利用可能
   - ライト / ダークテーマ（試験ごとの動的アクセントカラー）

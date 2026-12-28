@@ -462,10 +462,14 @@
     return approaches[0] ? approaches[0].key : "一般";
   }
 
-  // Markdown / Plain Text Parser (universal + legacy Japanese mock-exam compatible)
+  // Markdown / Plain Text Parser (universal + legacy Japanese mock-exam + Word/Google Docs compatible)
   function parseMarkdownPack(rawText, examProfile, titleHint) {
     let text = String(rawText || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
     text = text.replace(/\\([#*\-=\[\]+_.`>])/g, "$1").replace(/`/g, "").replace(/\\/g, "");
+    // Normalize full-width choice letters & smart punctuation often exported from Word / Google Docs
+    text = text.replace(/^\s*([Ａ-Ｅ])(?=[．.\)）：:\s])/gm, (_, ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+    text = text.replace(/^\s*(?:[-*・]\s*)?([Ａ-Ｅ])(?=[．.\)）：:\s])/gm, (m, ch) => m.replace(ch, String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)));
+    text = text.replace(/【答え】/g, "【正解】").replace(/答え[：:]/g, "正解：").replace(/回答[：:]/g, "正解：");
 
     const dateMatch =
       String(titleHint || "").match(/(20\d{6})/) ||
@@ -504,7 +508,7 @@
       const tag = rawTag.replace(/\*/g, "").trim().replace(/^[【（\(]|[】）\)]$/g, "").trim();
 
       const body = block.split("\n").slice(1).join("\n").replace(/\n(?:[-_]{3,})\s*$/m, "").trim();
-      const mA = body.match(/(?:^|\n)\s*(?:[-*]\s*)?(?:\*\*)?A(?:\*\*)?[.\．\):：]\s+/m);
+      const mA = body.match(/(?:^|\n)\s*(?:[-*]\s*)?(?:\*\*)?A(?:\*\*)?(?:[.\):]\s+|[．）：]\s*)/m);
       if (!mA) continue;
 
       const preChoice = body.slice(0, mA.index).replace(/  +\n/g, "\n").trim();
@@ -517,7 +521,7 @@
       }
 
       const rest = body.slice(mA.index).trim();
-      const cPat = /^\s*(?:[-*]\s*)?(?:\*\*)?([A-E])(?:\*\*)?[.\．\):：]\s+/gm;
+      const cPat = /^\s*(?:[-*]\s*)?(?:\*\*)?([A-E])(?:\*\*)?(?:[.\):]\s+|[．）：]\s*)/gm;
       const cMatches = [];
       let cm;
       while ((cm = cPat.exec(rest)) !== null) {
@@ -640,12 +644,18 @@
     }
 
     const fileName = cleanStr(options.fileName || options.titleHint || "", 200);
-    const titleHint = cleanStr(options.titleHint || fileName.replace(/\.(json|csv|md|txt)$/i, ""), 120);
+    const titleHint = cleanStr(options.titleHint || fileName.replace(/\.(json|csv|md|txt|docx)$/i, ""), 120);
     const lowerName = fileName.toLowerCase();
     const trimmed = text.replace(/^\uFEFF/, "").trim();
     const examProfile = options.examProfile || null;
 
-    if (lowerName.endsWith(".json") || (!lowerName.endsWith(".csv") && !lowerName.endsWith(".md") && !lowerName.endsWith(".txt") && (trimmed.startsWith("{") || trimmed.startsWith("[")))) {
+    if (lowerName.endsWith(".gdoc")) {
+      throw new Error("Google ドキュメントのショートカット（.gdoc）は直接読み込めません。「ファイル → ダウンロード → Microsoft Word (.docx) / Markdown (.md)」で保存してから読み込んでください。");
+    }
+    if (lowerName.endsWith(".doc")) {
+      throw new Error("旧 Word 形式（.doc）には未対応です。.docx / .md / .txt で保存し直してから読み込んでください。");
+    }
+    if (lowerName.endsWith(".json") || (!lowerName.endsWith(".csv") && !lowerName.endsWith(".md") && !lowerName.endsWith(".txt") && !lowerName.endsWith(".docx") && (trimmed.startsWith("{") || trimmed.startsWith("[")))) {
       return parseJsonPack(trimmed, examProfile, titleHint);
     }
     if (lowerName.endsWith(".csv")) {

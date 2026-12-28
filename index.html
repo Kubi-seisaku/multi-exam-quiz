@@ -49,6 +49,13 @@
             </svg>
             <span class="btn-label-sm">一覧</span>
           </button>
+          <button type="button" id="btn-open-help" class="icon-btn" aria-label="ヘルプ・問題の作り方" title="ヘルプ・問題の作り方">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </button>
           <button type="button" id="btn-open-data" class="icon-btn" aria-label="データ管理・プライバシー・権利表記" title="データ管理・規約">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -306,12 +313,12 @@
               </div>
 
               <div class="importer-section">
-                <h3 class="importer-h3">方法A：ファイルから読み込み（.json / .csv / .md / .txt）</h3>
+                <h3 class="importer-h3">方法A：ファイルから読み込み（.json / .csv / .md / .txt / .docx）</h3>
                 <p class="importer-hint">
-                  上限10 MB・1ファイル5,000問まで。JSONは <code>docs/sample-pack-template.json</code> 形式、CSVは <code>stem, A, B, C, D, answer, exp</code> 列に対応しています。
+                  Word（<code>.docx</code>）および Google ドキュメントから「<code>.docx</code> / <code>.md</code> / <code>.txt</code>」でダウンロードしたファイルにも対応しています（上限10 MB・1ファイル5,000問まで）。Google ドキュメント本体（変換なし）を取り込む場合は方法Cをご利用ください。<button type="button" class="inline-link-btn" data-open-help="help-prompts">AIプロンプト例・詳しい作り方を見る →</button>
                 </p>
                 <div class="importer-row">
-                  <input type="file" id="input-import-files" accept=".json,.csv,.md,.txt,application/json,text/csv,text/markdown,text/plain" multiple class="file-input" />
+                  <input type="file" id="input-import-files" accept=".json,.csv,.md,.txt,.docx,.doc,.gdoc,application/json,text/csv,text/markdown,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple class="file-input" />
                 </div>
               </div>
 
@@ -352,6 +359,7 @@
 
           <footer class="app-footer">
             <div class="footer-links">
+              <button type="button" id="btn-footer-help" class="footer-link-btn">ヘルプ・問題の作り方</button>
               <button type="button" id="btn-footer-privacy" class="footer-link-btn">プライバシー・データ管理</button>
               <button type="button" id="btn-footer-legal" class="footer-link-btn">著作権・商標・免責事項</button>
             </div>
@@ -532,6 +540,277 @@
           </div>
         </div>
       </section>
+
+      <!-- SCREEN 4: HELP & AI WORKFLOW GUIDE -->
+      <section id="screen-help" class="screen" aria-labelledby="help-title" hidden>
+        <div class="help-layout">
+          <div class="hero-card help-hero">
+            <div class="hero-head-row">
+              <p class="hero-kicker">ヘルプ・ガイド（スマホ / PC 両対応）</p>
+              <button type="button" id="btn-help-back" class="btn btn-secondary btn-sm">← 問題選択へ戻る</button>
+            </div>
+            <h1 id="help-title" class="hero-title">問題の作り方・使い方ガイド</h1>
+            <p class="hero-desc">
+              PDFなどの資料を <strong>NotebookLM（Gemini Notebook）</strong> に読み込み、<strong>Gemini等のAI</strong> でオリジナル問題を作成し、そのまま本アプリ（方法A：ファイル／方法B：コピペ／方法C：Drive同期）へ取り込む手順をまとめています。
+            </p>
+            <nav class="help-toc" aria-label="ヘルプ目次">
+              <button type="button" class="chip" data-help-jump="help-flow">1. 作成手順</button>
+              <button type="button" class="chip" data-help-jump="help-prompts">2. プロンプト例</button>
+              <button type="button" class="chip" data-help-jump="help-import">3. 読み込み方法</button>
+              <button type="button" class="chip" data-help-jump="help-mobile">4. スマホ対応</button>
+              <button type="button" class="chip" data-help-jump="help-rights">5. 著作権・安全</button>
+              <button type="button" class="chip" data-help-jump="help-faq">6. FAQ</button>
+            </nav>
+          </div>
+
+          <!-- 1. Workflow -->
+          <article class="panel help-section" id="help-flow">
+            <h2 class="panel-title">1. 問題ソースから問題を作る手順（3ステップ）</h2>
+            <ol class="help-steps">
+              <li class="help-step-card">
+                <div class="help-step-num">STEP 1</div>
+                <div class="help-step-body">
+                  <h3>資料を NotebookLM（Gemini Notebook）に読み込む</h3>
+                  <p>学習したいPDF・公式シラバス・講義ノート・自作まとめ資料などを <strong>NotebookLM</strong> の新規ノートブックへソースとしてアップロードします。ソースに紐づけて出題させることで、ハルシネーション（誤情報）を抑えられます。</p>
+                </div>
+              </li>
+              <li class="help-step-card">
+                <div class="help-step-num">STEP 2</div>
+                <div class="help-step-body">
+                  <h3>Gemini 等のAIで演習問題を作成する</h3>
+                  <p>下の「<strong>2. プロンプト例</strong>」をコピーして、試験名・分野・問題数を書き換えて送信します。AIがアプリでそのまま読める書式（Markdown または JSON）で問題・正解・解説を出力します。</p>
+                </div>
+              </li>
+              <li class="help-step-card">
+                <div class="help-step-num">STEP 3</div>
+                <div class="help-step-body">
+                  <h3>方法A（ファイル）または方法C（Google Drive同期）で取り込む</h3>
+                  <p>出力を Word（<code>.docx</code>）・Google ドキュメント・<code>.md</code>・<code>.txt</code>・<code>.json</code> に保存して <strong>方法A</strong> で選択するか、Google Drive フォルダへ保存して <strong>方法C</strong>（GAS同期）で自動取得します。手早い場合はそのまま <strong>方法B（コピペ）</strong> も使えます。</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <!-- 2. Prompts -->
+          <article class="panel help-section" id="help-prompts">
+            <h2 class="panel-title">2. AI（NotebookLM / Gemini）向けプロンプト例</h2>
+            <p class="help-lead">タップ1回でコピーしてそのまま使えます。<code>【 】</code> の部分を学習したい試験・範囲に合わせて書き換えてください。</p>
+
+            <div class="prompt-card">
+              <div class="prompt-card-head">
+                <div>
+                  <span class="badge badge-part">おすすめ・汎用</span>
+                  <h3 class="prompt-title">① 標準 Markdown 形式（Word / Google ドキュメント保存向き）</h3>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm btn-copy-prompt" data-copy-target="prompt-md">コピー</button>
+              </div>
+              <pre id="prompt-md" class="code-block">あなたは資格試験対策の専門家です。アップロードしたソースの内容だけに基づき、オリジナル4択問題を【10】問作成してください。
+市販問題集や過去問の丸写しはせず、実践的な言い換え・シナリオ問題にしてください。
+
+【対象試験】：例）ITパスポート / PMP / 統計検定2級 / マーケティング検定
+【出題範囲】：例）アップロードしたソースの第1〜3章
+【難易度】：本番同等〜やや難
+
+必ず以下の厳密な書式で出力してください（余計な前置き・コードブロック囲みは不要）。
+
+### 第1問【分野名｜出題タイプ】
+問題文をここに記載する。
+A. 選択肢A
+B. 選択肢B
+C. 選択肢C
+D. 選択肢D
+【正解】B
+【解説】
+・正解の理由（ソースの根拠を要約して説明）
+・他の選択肢（A, C, D）が誤りである理由
+
+注意：
+- 正解の選択肢記号（A〜D）を偏らせず均等に配分する。
+- 計算問題がある場合は途中式と単位を明記する。
+- 選択肢のラベルは必ず半角英大文字「A.」「B.」「C.」「D.」で始める。</pre>
+            </div>
+
+            <div class="prompt-card">
+              <div class="prompt-card-head">
+                <div>
+                  <span class="badge badge-part">高機能</span>
+                  <h3 class="prompt-title">② JSON 形式（複数選択・対応付け・TOEIC長文 passage 対応）</h3>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm btn-copy-prompt" data-copy-target="prompt-json">コピー</button>
+              </div>
+              <pre id="prompt-json" class="code-block">アップロードしたソースの内容に基づき、MultiExam Studio 取り込み用のJSON形式で【10】問作成してください。
+説明文やマークダウン装飾を混ぜず、有効なJSONのみを出力してください。
+
+{
+  "examId": "toeic",
+  "setId": "20261229_ai_set1",
+  "setLabel": "2026/12/29 自作セット",
+  "title": "【試験名・範囲】練習問題",
+  "source": "自作ノート / NotebookLM整理",
+  "questions": [
+    {
+      "id": "q1",
+      "num": 1,
+      "part": "A",
+      "domain": "【領域キー】",
+      "domainJa": "【領域表示名】",
+      "approach": "【出題タイプ】",
+      "tag": "【論点タグ】",
+      "type": "single",
+      "passage": "長文読解・データ提示がある場合のみここに記載（不要なら省略可）",
+      "stem": "問題文",
+      "choices": { "A": "選択肢A", "B": "選択肢B", "C": "選択肢C", "D": "選択肢D" },
+      "answer": "B",
+      "exp": "【解説】\n正解の根拠と誤答理由を簡潔に記載"
+    }
+  ]
+}
+
+※複数選択の場合は "type": "multi", "selectCount": 2, "answer": ["B", "C"] にしてください。
+※examId の標準値: pmp / it-passport / stats / toeic / marketing</pre>
+            </div>
+
+            <div class="prompt-card">
+              <div class="prompt-card-head">
+                <div>
+                  <span class="badge">試験別</span>
+                  <h3 class="prompt-title">③ 試験別・追加指示スニペット</h3>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm btn-copy-prompt" data-copy-target="prompt-addon">コピー</button>
+              </div>
+              <pre id="prompt-addon" class="code-block">【PMP 向け追記】
+domainJa は「人（People）」「プロセス（Process）」「ビジネス環境（Business Env）」のいずれか、approach は「予測型」「アジャイル」「ハイブリッド」のいずれかにしてください。長めの状況判断シナリオで「最初にとるべき行動」を問う形式を中心にしてください。
+
+【ITパスポート 向け追記】
+domainJa は「ストラテジ系」「マネジメント系」「テクノロジ系」、approach は「用語・知識」「計算・論理」「事例・活用」を使ってください。計算問題（稼働率・損益分岐点・基数変換等）も混ぜてください。
+
+【統計検定 向け追記】
+domainJa は「記述統計・データ」「確率・確率分布」「推定・仮説検定」「回帰・分散分析」、approach は「概念理解」「計算演習」「出力解釈」を使ってください。数値は丸め条件を問題文に明記し、検算した値を使ってください。
+
+【TOEIC L&amp;R 向け追記】
+Part 5 は短文穴埋め、Part 6・7 は passage フィールドに英文メールや告知文を入れてください。解説は日本語で品詞・文法・根拠文の訳を添えてください。
+
+【マーケティング検定 向け追記】
+domainJa は「環境分析・調査」「STP・消費者行動」「4P・価格・流通」「デジタル・ブランド」、approach は「基礎理論」「ケース応用」「指標計算」を使ってください。</pre>
+            </div>
+
+            <div class="prompt-card">
+              <div class="prompt-card-head">
+                <div>
+                  <span class="badge">検算・品質向上</span>
+                  <h3 class="prompt-title">④ 誤答・矛盾チェック用プロンプト（生成後に実行）</h3>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm btn-copy-prompt" data-copy-target="prompt-check">コピー</button>
+              </div>
+              <pre id="prompt-check" class="code-block">直前に作成した全問題について、以下を厳密にレビューし、問題があれば修正版を同じ書式で出し直してください。
+1. 【正解】の記号と【解説】の結論が一致しているか
+2. 計算問題の途中式・最終数値が正確か（再計算すること）
+3. 正解が1つに一意に定まり、複数の選択肢が正解と解釈できないか
+4. ソース資料の事実と矛盾する記述や根拠のない断定がないか
+5. 同じ論点の重複問題がないか</pre>
+            </div>
+          </article>
+
+          <!-- 3. Import Methods -->
+          <article class="panel help-section" id="help-import">
+            <h2 class="panel-title">3. 作成した問題の読み込み方法（A・B・C）</h2>
+            <div class="table-wrap">
+              <table class="help-table">
+                <thead>
+                  <tr>
+                    <th>方法</th>
+                    <th>対応形式</th>
+                    <th>特徴・おすすめ用途</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>方法A</strong><br>ファイル読込</td>
+                    <td><code>.docx</code>（Word）<br><code>.json</code> / <code>.csv</code><br><code>.md</code> / <code>.txt</code></td>
+                    <td>ローカルで完結。<strong>Google ドキュメント</strong>は「ファイル → ダウンロード → Microsoft Word (<code>.docx</code>) / Markdown (<code>.md</code>)」後に読込可（Word内にJSONを貼ったものも自動判定）。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>方法B</strong><br>コピペ</td>
+                    <td>Markdown / テキスト<br>JSON</td>
+                    <td>AIの出力をコピーして貼り付けるだけ。<strong>スマホで最も手軽</strong>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>方法C</strong><br>GAS Drive同期</td>
+                    <td>Google ドキュメント<br><code>.md</code> / <code>.txt</code> / <code>.json</code> / <code>.csv</code></td>
+                    <td>Google Drive フォルダに置いた <strong>Google ドキュメントを変換不要で自動取得</strong>。毎日問題を追加する方向け（<code>gas/Code.gs</code> を使用）。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert-banner alert-warn help-callout">
+              <strong>Google ドキュメント / 旧Word（.doc）の注意点</strong>
+              <p class="banner-text">
+                Google ドライブのデスクトップ同期にある <code>.gdoc</code> ファイルはURLリンク情報のみで本文を含まないため、方法Aでは直接開けません。ブラウザで Google ドキュメントを開き「<code>.docx</code> / <code>.md</code> / <code>.txt</code>」形式でダウンロードするか、方法C（GAS同期）をご利用ください。旧 <code>.doc</code> 形式は <code>.docx</code> へ変換して読み込んでください。
+              </p>
+            </div>
+          </article>
+
+          <!-- 4. Mobile Guide -->
+          <article class="panel help-section" id="help-mobile">
+            <h2 class="panel-title">4. スマホ対応ガイド（iPhone / Android）</h2>
+            <div class="help-grid-2">
+              <div class="help-mini-card">
+                <h3>アプリのように使う（PWA化）</h3>
+                <ul class="info-list">
+                  <li><strong>iPhone / iPad（Safari）:</strong> 画面下の共有ボタン（□に↑）→ <strong>「ホーム画面に追加」</strong>。フルスクリーン起動＆オフライン利用が可能。</li>
+                  <li><strong>Android（Chrome）:</strong> 右上メニュー（︙）→ <strong>「ホーム画面に追加 / アプリをインストール」</strong>。</li>
+                </ul>
+              </div>
+              <div class="help-mini-card">
+                <h3>スマホだけで問題作成〜取込する最短手順</h3>
+                <ul class="info-list">
+                  <li><strong>最速（方法B）:</strong> NotebookLM / Gemini アプリで問題を作成 → 回答をコピー → 本アプリ「方法B」に貼り付けて取込。</li>
+                  <li><strong>ファイル（方法A）:</strong> Google ドキュメントアプリ等から <code>.docx</code> や <code>.txt</code> を端末の「ファイル」へ保存 → Safari で方法Aから選択。</li>
+                  <li><strong>全自動（方法C）:</strong> PC側で Drive フォルダに Google ドキュメントを保存 → スマホで「URLを保存して同期」をタップ。</li>
+                </ul>
+              </div>
+            </div>
+            <p class="help-lead help-mt">
+              <strong>スマホ操作のヒント：</strong> 解答中は画面下部の固定バー（<code>← 前へ</code> / <code>解答を確認</code> / <code>採点</code>）で片手操作できます。右上の <strong>「一覧」</strong> ボタンで全問題へのジャンプやフラグ確認、月/太陽ボタンでダークモード切替が可能です。
+            </p>
+          </article>
+
+          <!-- 5. Copyright & Privacy -->
+          <article class="panel help-section" id="help-rights">
+            <h2 class="panel-title">5. 著作権・プライバシー上の注意</h2>
+            <ul class="info-list">
+              <li>取り込んだ問題や履歴は <strong>お使いの端末内（IndexedDB / localStorage）のみ</strong> に保存され、開発者のサーバーや外部へ送信されることはありません。</li>
+              <li>市販書籍・有料講座・公式過去問のPDFをソースにしてAIが生成した問題は、<strong>私的学習の範囲（ご自身の端末内）にとどめ</strong>、GitHub・SNS・ブログ等へ一般公開・再配布しないでください。</li>
+              <li>公開・共有する問題パックは、自作ノートや公知の概念をもとに独自に作成したオリジナル問題のみを使用してください。</li>
+            </ul>
+          </article>
+
+          <!-- 6. FAQ -->
+          <article class="panel help-section" id="help-faq">
+            <h2 class="panel-title">6. よくある質問（FAQ）</h2>
+            <details class="faq-item">
+              <summary>「問題形式を認識できませんでした」と表示される</summary>
+              <p>Markdown/Word の場合は、各問題が <code>第1問</code>（または <code>問1</code> / <code>Q1</code>）で始まり、選択肢が <code>A.</code>〜<code>D.</code>、解答が <code>【正解】B</code>（または <code>正解：B</code>）になっているか確認してください。JSONの場合はコードブロックの <code>```json</code> や前後の説明文を除いてください。</p>
+            </details>
+            <details class="faq-item">
+              <summary>iPhone の Safari で .docx や .md がグレーで選べない</summary>
+              <p>「ファイル」アプリ内で iCloud Drive または「この iPhone 内」にダウンロード済みか確認してください。Google ドライブアプリ上から直接渡せない場合は、一度「ファイルに保存」してから方法Aで選択してください。</p>
+            </details>
+            <details class="faq-item">
+              <summary>PCで作った問題をスマホへ移したい</summary>
+              <p>画面右上の盾アイコン（データ管理）から <strong>「全データをJSONで書き出し」</strong> し、iCloud Drive / AirDrop / Google Drive 等でスマホへ渡して「バックアップJSONから復元」すると、履歴と問題パックを丸ごと移行できます。</p>
+            </details>
+            <details class="faq-item">
+              <summary>方法C（GAS同期）でエラーになる</summary>
+              <p>GASエディタの「スクリプトプロパティ」に <code>FOLDER_ID</code> が正しく設定されているか、デプロイ時のURLが <code>https://script.google.com/macros/s/.../exec</code> で終わっているか確認してください。<code>SYNC_TOKEN</code> を設定した場合は同期欄のトークン欄へ同じ文字列を入力します。</p>
+            </details>
+          </article>
+
+          <div class="help-bottom-cta">
+            <button type="button" id="btn-help-go-import" class="btn btn-primary">さっそく問題パックを取り込む →</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Mobile / Tablet Portrait Navigator Drawer -->
@@ -674,6 +953,7 @@
   </div>
 
   <script src="js/exams.js"></script>
+  <script src="js/docx-reader.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/samples/pmp.js"></script>

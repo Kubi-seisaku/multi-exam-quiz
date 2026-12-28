@@ -10,11 +10,18 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import zlib from "node:zlib";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
 function loadBrowserScripts(files) {
   const sandbox = {
+    Blob,
+    DecompressionStream,
+    TextDecoder,
+    DataView,
+    Uint8Array,
+    ArrayBuffer,
     console,
     URL,
     TextEncoder,
@@ -46,6 +53,7 @@ function loadBrowserScripts(files) {
 
 const env = loadBrowserScripts([
   "js/exams.js",
+  "js/docx-reader.js",
   "js/parser.js",
   "js/samples/pmp.js",
   "js/samples/it-passport.js",
@@ -53,6 +61,52 @@ const env = loadBrowserScripts([
   "js/samples/toeic.js",
   "js/samples/marketing.js",
 ]);
+
+function buildMinimalZip(entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+
+  for (const e of entries) {
+    const nameBuf = Buffer.from(e.name, "utf8");
+    const rawBuf = Buffer.from(e.content, "utf8");
+    const method = e.compress ? 8 : 0;
+    const dataBuf = e.compress ? zlib.deflateRawSync(rawBuf) : rawBuf;
+
+    const lf = Buffer.alloc(30);
+    lf.writeUInt32LE(0x04034b50, 0);
+    lf.writeUInt16LE(20, 4);
+    lf.writeUInt16LE(method, 8);
+    lf.writeUInt32LE(dataBuf.length, 18);
+    lf.writeUInt32LE(rawBuf.length, 22);
+    lf.writeUInt16LE(nameBuf.length, 26);
+    locals.push(lf, nameBuf, dataBuf);
+
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0);
+    cd.writeUInt16LE(20, 4);
+    cd.writeUInt16LE(20, 6);
+    cd.writeUInt16LE(method, 10);
+    cd.writeUInt32LE(dataBuf.length, 20);
+    cd.writeUInt32LE(rawBuf.length, 24);
+    cd.writeUInt16LE(nameBuf.length, 28);
+    cd.writeUInt32LE(offset, 42);
+    centrals.push(cd, nameBuf);
+
+    offset += lf.length + nameBuf.length + dataBuf.length;
+  }
+
+  const cdBuf = Buffer.concat(centrals);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+
+  const zip = Buffer.concat([...locals, cdBuf, eocd]);
+  return zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength);
+}
 
 test("Built-in exam catalog covers all 5 target certifications", () => {
   const ids = Array.from(env.MULTI_EXAM_BUILTINS.map((e) => e.id));
@@ -150,6 +204,63 @@ test("GAS URL validator blocks non-HTTPS and non-GAS endpoints", () => {
   assert.equal(v("https://evil.example.com/macros/s/123/exec").ok, false);
   assert.equal(v("javascript:alert(1)").ok, false);
   assert.equal(v("https://script.google.com/home").ok, false);
+});
+
+test("DOCX reader extracts stored & deflated Word XML and rejects invalid files", async () => {
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>',
+    "<w:p><w:r><w:t>### 第1問【ストラテジ系｜用語・知識】</w:t></w:r></w:p>",
+    "<w:p><w:r><w:t>著作権で保護されるものはどれか？</w:t></w:r><w:del><w:r><w:delText>削除済みテキスト</w:delText></w:r></w:del></w:p>",
+    "<w:p><w:r><w:t>Ａ．プログラム表現</w:t></w:r></w:p>",
+    "<w:p><w:r><w:t>Ｂ．単なるアイデア</w:t></w:r></w:p>",
+    "<w:p><w:r><w:t>Ｃ．自然法則そのもの</w:t></w:r></w:p>",
+    "<w:p><w:r><w:t>Ｄ．未公開の価格方針のみ</w:t></w:r></w:p>",
+    "<w:p><w:r><w:t>【答え】A</w:t></w:r></w:p>",
+    "<w:p><w:r><w:t>【解説】著作権は表現物を保護します。</w:t></w:r></w:p>",
+    "</w:body></w:document>",
+  ].join("");
+
+  const ipProfile = env.MULTI_EXAM_BUILTINS.find((e) => e.id === "it-passport");
+  for (const compress of [false, true]) {
+    const ab = buildMinimalZip([{ name: "word/document.xml", content: xml, compress }]);
+    const extracted = await env.MultiExamDocx.extractDocxText(ab);
+    assert.ok(!extracted.includes("削除済みテキスト"), "Track-change deleted text must be ignored");
+    const parsed = env.MultiExamParser.parseQuestionPack(extracted, { examProfile: ipProfile, titleHint: "Word読込テスト" });
+    assert.equal(parsed.questions.length, 1);
+    assert.equal(parsed.questions[0].domain, "Strategy");
+    assert.equal(parsed.questions[0].answer, "A");
+  }
+
+  // Missing document.xml & invalid archive checks
+  const badZip = buildMinimalZip([{ name: "other.txt", content: "hello", compress: false }]);
+  await assert.rejects(() => env.MultiExamDocx.extractDocxText(badZip), /document\.xml/);
+  assert.match(env.MultiExamDocx.isUnsupportedGoogleOrLegacyDoc("notes.gdoc"), /\.docx/);
+  assert.match(env.MultiExamDocx.isUnsupportedGoogleOrLegacyDoc("old.doc"), /\.docx/);
+  assert.throws(() => env.MultiExamParser.parseQuestionPack("{}", { fileName: "sample.gdoc" }), /\.gdoc/);
+});
+
+test("Help page includes required guides, copyable prompts, and valid example JSON/MD", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(html.includes('id="screen-help"'));
+  assert.ok(html.includes('NotebookLM'));
+  assert.ok(html.includes('data-copy-target="prompt-md"'));
+  assert.ok(html.includes('data-copy-target="prompt-json"'));
+  assert.ok(html.includes('id="help-mobile"'));
+
+  const jsonMatch = html.match(/<pre id="prompt-json"[^>]*>([\s\S]*?)<\/pre>/);
+  assert.ok(jsonMatch);
+  const rawJson = jsonMatch[1].match(/\{[\s\S]*\}/)[0].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  const toeic = env.MULTI_EXAM_BUILTINS.find((e) => e.id === "toeic");
+  const parsedJson = env.MultiExamParser.parseQuestionPack(rawJson, { examProfile: toeic, fileName: "prompt.json" });
+  assert.equal(parsedJson.questions.length, 1);
+
+  const mdMatch = html.match(/<pre id="prompt-md"[^>]*>([\s\S]*?)<\/pre>/);
+  assert.ok(mdMatch);
+  const rawMd = mdMatch[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  const parsedMd = env.MultiExamParser.parseQuestionPack(rawMd, { examProfile: toeic, titleHint: "prompt_md" });
+  assert.equal(parsedMd.questions.length, 1);
+  assert.equal(parsedMd.questions[0].answer, "B");
 });
 
 test("index.html obeys strict CSP (no inline scripts, event handlers, or inline styles)", () => {

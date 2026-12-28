@@ -1,10 +1,11 @@
-const CACHE_NAME = "multi-exam-studio-v1";
+const CACHE_NAME = "multi-exam-studio-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./manifest.webmanifest",
   "./js/exams.js",
+  "./js/docx-reader.js",
   "./js/parser.js",
   "./js/storage.js",
   "./js/samples/pmp.js",

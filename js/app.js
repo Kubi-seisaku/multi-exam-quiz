@@ -10,6 +10,7 @@
   const SAMPLE_PACKS = window.MULTI_EXAM_SAMPLES || {};
   const Parser = window.MultiExamParser;
   const Storage = window.MultiExamStorage;
+  const Docx = window.MultiExamDocx;
 
   const PALETTE_PAGE_SIZE = 50;
   const CHOICE_LABELS = ["A", "B", "C", "D", "E"];
@@ -184,6 +185,7 @@
     quiz: $("screen-quiz"),
     break: $("screen-break"),
     results: $("screen-results"),
+    help: $("screen-help"),
   };
 
   // Theme & Accent
@@ -1845,6 +1847,57 @@
     $("custom-exam-modal-backdrop").hidden = true;
   }
 
+  function openHelpScreen(targetSectionId) {
+    if (!screens.quiz.hidden && session && !session.completed && activeExam) {
+      Storage.saveSession(activeExam.id, session);
+    }
+    showScreen("help");
+    if (targetSectionId) {
+      requestAnimationFrame(() => {
+        const target = $(targetSectionId);
+        if (target && typeof target.scrollIntoView === "function") {
+          try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+        }
+      });
+    }
+  }
+
+  async function copyPromptText(btn, targetId) {
+    const pre = $(targetId);
+    if (!pre) return;
+    const text = pre.textContent || "";
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {}
+
+    if (!ok) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch (_) {}
+    }
+
+    const orig = btn.dataset.origLabel || btn.textContent;
+    btn.dataset.origLabel = orig;
+    btn.textContent = ok ? "コピー済 ✓" : "選択してください";
+    btn.classList.toggle("is-copied", ok);
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove("is-copied");
+    }, 1800);
+  }
+
   function openDataModal() {
     $("data-modal-status").hidden = true;
     $("data-modal-backdrop").hidden = false;
@@ -1935,6 +1988,39 @@
           await switchExam("pmp");
         }
       );
+    });
+
+    // Help Page
+    $("btn-open-help").addEventListener("click", () => openHelpScreen());
+    $("btn-footer-help").addEventListener("click", () => openHelpScreen());
+    $("btn-help-back").addEventListener("click", () => {
+      refreshHomeUI();
+      showScreen("home");
+    });
+    $("btn-help-go-import").addEventListener("click", () => {
+      refreshHomeUI();
+      showScreen("home");
+      const det = $("importer-details");
+      if (det) {
+        det.open = true;
+        requestAnimationFrame(() => {
+          try { det.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+        });
+      }
+    });
+    document.querySelectorAll("[data-help-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = $(btn.dataset.helpJump);
+        if (target && typeof target.scrollIntoView === "function") {
+          try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+        }
+      });
+    });
+    document.querySelectorAll("[data-open-help]").forEach((btn) => {
+      btn.addEventListener("click", () => openHelpScreen(btn.dataset.openHelp));
+    });
+    document.querySelectorAll(".btn-copy-prompt").forEach((btn) => {
+      btn.addEventListener("click", () => copyPromptText(btn, btn.dataset.copyTarget));
     });
 
     // Data & Privacy Modal
@@ -2098,10 +2184,26 @@
       for (const f of files) {
         try {
           if (f.size > Parser.MAX_IMPORT_BYTES) throw new Error(`${f.name}: 上限10 MBを超えています`);
-          const parsed = Parser.parseQuestionPack(await f.text(), {
+          if (Docx) {
+            const unsupportedMsg = Docx.isUnsupportedGoogleOrLegacyDoc(f.name);
+            if (unsupportedMsg) throw new Error(unsupportedMsg);
+          }
+
+          let rawText = "";
+          let parseFileName = f.name;
+          if (Docx && Docx.isDocxFile(f.name)) {
+            const buf = await f.arrayBuffer();
+            rawText = await Docx.extractDocxText(buf);
+            // Omit .docx extension so JSON or Markdown inside Word is auto-detected seamlessly
+            parseFileName = "";
+          } else {
+            rawText = await f.text();
+          }
+
+          const parsed = Parser.parseQuestionPack(rawText, {
             examProfile: activeExam,
-            fileName: f.name,
-            titleHint: f.name.replace(/\.(json|csv|md|txt)$/i, ""),
+            fileName: parseFileName,
+            titleHint: f.name.replace(/\.(json|csv|md|txt|docx)$/i, ""),
           });
           await saveParsedPack(parsed, true);
           loadedFiles += 1;
@@ -2296,6 +2398,11 @@
 
       // Register SW (no inline script needed -> strict CSP!)
       registerServiceWorker();
+
+      // Open help directly when accessed with #help
+      if (window.location.hash === "#help") {
+        openHelpScreen();
+      }
 
       // Safe ?syncUrl= handling: ONLY accept valid GAS URL and ALWAYS ask explicit user confirmation
       try {

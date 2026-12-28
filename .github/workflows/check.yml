@@ -23,6 +23,7 @@ jobs:
       - name: Check JS syntax
         run: |
           node --check js/exams.js
+          node --check js/docx-reader.js
           node --check js/parser.js
           node --check js/storage.js
           node --check js/app.js
