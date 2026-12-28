@@ -1,0 +1,263 @@
+/**
+ * Built-in Exam Profiles & Color Palettes
+ * All names/descriptions avoid claiming official affiliation.
+ * Trademark disclaimers are maintained in NOTICE.md and the in-app Legal modal.
+ */
+(() => {
+  "use strict";
+
+  const ACCENT_PALETTES = {
+    indigo: {
+      id: "indigo",
+      label: "インディゴ",
+      light: { primary: "#1E40AF", hover: "#1D4ED8", soft: "#EFF6FF", border: "#BFDBFE" },
+      dark: { primary: "#60A5FA", hover: "#93C5FD", soft: "rgba(96, 165, 250, 0.16)", border: "rgba(96, 165, 250, 0.36)" },
+    },
+    teal: {
+      id: "teal",
+      label: "ティール",
+      light: { primary: "#0F766E", hover: "#0D9488", soft: "#F0FDFA", border: "#99F6E4" },
+      dark: { primary: "#2DD4BF", hover: "#5EEAD4", soft: "rgba(45, 212, 191, 0.15)", border: "rgba(45, 212, 191, 0.35)" },
+    },
+    violet: {
+      id: "violet",
+      label: "バイオレット",
+      light: { primary: "#6D28D9", hover: "#7C3AED", soft: "#F5F3FF", border: "#DDD6FE" },
+      dark: { primary: "#A78BFA", hover: "#C4B5FD", soft: "rgba(167, 139, 250, 0.16)", border: "rgba(167, 139, 250, 0.36)" },
+    },
+    sky: {
+      id: "sky",
+      label: "スカイブルー",
+      light: { primary: "#0369A1", hover: "#0284C7", soft: "#F0F9FF", border: "#BAE6FD" },
+      dark: { primary: "#38BDF8", hover: "#7DD3FC", soft: "rgba(56, 189, 248, 0.16)", border: "rgba(56, 189, 248, 0.36)" },
+    },
+    amber: {
+      id: "amber",
+      label: "アンバー",
+      light: { primary: "#B45309", hover: "#D97706", soft: "#FFFBEB", border: "#FDE68A" },
+      dark: { primary: "#FBBF24", hover: "#FCD34D", soft: "rgba(251, 191, 36, 0.15)", border: "rgba(251, 191, 36, 0.38)" },
+    },
+    rose: {
+      id: "rose",
+      label: "ローズ",
+      light: { primary: "#BE123C", hover: "#E11D48", soft: "#FFF1F2", border: "#FECDD3" },
+      dark: { primary: "#FB7185", hover: "#FDA4AF", soft: "rgba(251, 113, 133, 0.16)", border: "rgba(251, 113, 133, 0.36)" },
+    },
+    slate: {
+      id: "slate",
+      label: "スレート",
+      light: { primary: "#334155", hover: "#475569", soft: "#F1F5F9", border: "#CBD5E1" },
+      dark: { primary: "#94A3B8", hover: "#CBD5E1", soft: "rgba(148, 163, 184, 0.16)", border: "rgba(148, 163, 184, 0.36)" },
+    },
+  };
+
+  const BUILTIN_EXAMS = [
+    {
+      id: "pmp",
+      shortCode: "PMP",
+      name: "PMP 試験対策",
+      subtitle: "プロジェクトマネジメント実践演習",
+      kicker: "オリジナル演習サンプル ＋ 自作問題パック対応（非公式）",
+      description:
+        "人・プロセス・ビジネス環境の3領域と開発アプローチ別（予測型・アジャイル・ハイブリッド）に演習できます。単一選択・複数選択・対応付けに対応。ご自身のオリジナル問題やノートをJSON/CSV/Markdownで追加できます。",
+      accent: "indigo",
+      passThreshold: 70,
+      partLabel: "パート",
+      domainLabel: "試験領域（Domain）",
+      domains: [
+        { key: "People", label: "人（People）" },
+        { key: "Process", label: "プロセス（Process）" },
+        { key: "Business Environment", label: "ビジネス環境（Business Env）" },
+      ],
+      approachLabel: "開発アプローチ",
+      approaches: [
+        { key: "予測型", label: "予測型" },
+        { key: "アジャイル", label: "アジャイル" },
+        { key: "ハイブリッド", label: "ハイブリッド" },
+      ],
+      limits: [5, 10, 30, 60, 180],
+      timerPresets: [15, 30, 45, 80],
+      defaultTimerMinutes: 45,
+      mockSplit: {
+        enabledByDefault: true,
+        totalQuestions: 180,
+        setSize: 60,
+        setCount: 3,
+        setMinutes: 80,
+        fullMinutes: 224,
+        breakMinutes: 10,
+        label: "本番形式：60問 × 3セットに分割",
+        description:
+          "第1〜60問・第61〜120問・第121〜180問に区切って実施し、セット間に10分休憩をとれます（既定：1セット80分／OFF時は180問・224分通し）。",
+      },
+      trademarkNote: "PMP®・PMBOK®・PMI® は米国 Project Management Institute, Inc. の登録商標です。本アプリは PMI とは一切関係のない非公式の学習ツールです。",
+      isBuiltin: true,
+    },
+    {
+      id: "it-passport",
+      shortCode: "IP",
+      name: "ITパスポート 試験対策",
+      subtitle: "ストラテジ・マネジメント・テクノロジ",
+      kicker: "オリジナル演習サンプル ＋ 自作問題パック対応（非公式）",
+      description:
+        "ストラテジ系・マネジメント系・テクノロジ系の3分野を横断して演習できます。難易度・出題形式での絞り込みや、本番想定（100問・120分）の模擬試験モードに対応しています。",
+      accent: "teal",
+      passThreshold: 60,
+      partLabel: "区分",
+      domainLabel: "出題分野",
+      domains: [
+        { key: "Strategy", label: "ストラテジ系" },
+        { key: "Management", label: "マネジメント系" },
+        { key: "Technology", label: "テクノロジ系" },
+      ],
+      approachLabel: "出題タイプ",
+      approaches: [
+        { key: "用語・知識", label: "用語・知識" },
+        { key: "計算・論理", label: "計算・論理" },
+        { key: "事例・活用", label: "事例・活用" },
+      ],
+      limits: [5, 10, 30, 50, 100],
+      timerPresets: [15, 30, 60, 120],
+      defaultTimerMinutes: 30,
+      mockSplit: {
+        enabledByDefault: false,
+        totalQuestions: 100,
+        setSize: 50,
+        setCount: 2,
+        setMinutes: 60,
+        fullMinutes: 120,
+        breakMinutes: 5,
+        label: "分割演習：50問 × 2セットに分割",
+        description: "100問を前半50問・後半50問に分けて学習できます（OFF時は100問・120分通し）。",
+      },
+      trademarkNote: "ITパスポート試験は独立行政法人情報処理推進機構（IPA）が実施する国家試験です。本アプリは IPA とは一切関係のない非公式の学習ツールです。",
+      isBuiltin: true,
+    },
+    {
+      id: "stats",
+      shortCode: "統計",
+      name: "統計検定 試験対策",
+      subtitle: "記述統計・確率分布・推定・検定・回帰",
+      kicker: "オリジナル演習サンプル ＋ 自作問題パック対応（非公式）",
+      description:
+        "記述統計・確率分布・推測統計・回帰分析までバランスよく演習できます。級・出題タイプ別フィルターと制限時間タイマーで、計算問題や解釈問題のスピード強化に活用できます。",
+      accent: "violet",
+      passThreshold: 60,
+      partLabel: "区分",
+      domainLabel: "分野",
+      domains: [
+        { key: "Descriptive", label: "記述統計・データ" },
+        { key: "Probability", label: "確率・確率分布" },
+        { key: "Inference", label: "推定・仮説検定" },
+        { key: "Regression", label: "回帰・分散分析" },
+      ],
+      approachLabel: "問題形式",
+      approaches: [
+        { key: "概念理解", label: "概念理解" },
+        { key: "計算演習", label: "計算演習" },
+        { key: "出力解釈", label: "出力解釈" },
+      ],
+      limits: [5, 10, 20, 35, 60],
+      timerPresets: [15, 30, 60, 90],
+      defaultTimerMinutes: 30,
+      mockSplit: {
+        enabledByDefault: false,
+        totalQuestions: 35,
+        setSize: 18,
+        setCount: 2,
+        setMinutes: 45,
+        fullMinutes: 90,
+        breakMinutes: 5,
+        label: "分割演習：前半・後半の2セットに分割",
+        description: "35問規模の模試を前半・後半に分けて取り組めます（既定：通し90分）。",
+      },
+      trademarkNote: "「統計検定」は一般財団法人統計質保証推進協会の登録商標です。本アプリは同協会とは一切関係のない非公式の学習ツールです。",
+      isBuiltin: true,
+    },
+    {
+      id: "toeic",
+      shortCode: "EN",
+      name: "TOEIC L&R 試験対策",
+      subtitle: "リーディング文法・長文穴埋め・読解",
+      kicker: "オリジナル演習サンプル ＋ 自作問題パック対応（非公式）",
+      description:
+        "Part 5（短文穴埋め）・Part 6（長文穴埋め）・Part 7（読解）に対応した本文表示（Passage）付き演習UIを搭載。語彙・文法・読解スピードのトレーニングに使えます。",
+      accent: "sky",
+      passThreshold: 70,
+      partLabel: "区分",
+      domainLabel: "パート（Section）",
+      domains: [
+        { key: "Part 5", label: "Part 5（短文穴埋め）" },
+        { key: "Part 6", label: "Part 6（長文穴埋め）" },
+        { key: "Part 7", label: "Part 7（読解）" },
+      ],
+      approachLabel: "スキル",
+      approaches: [
+        { key: "文法", label: "文法" },
+        { key: "語彙", label: "語彙" },
+        { key: "読解", label: "読解" },
+      ],
+      limits: [5, 10, 30, 50, 100],
+      timerPresets: [10, 20, 45, 75],
+      defaultTimerMinutes: 20,
+      mockSplit: {
+        enabledByDefault: false,
+        totalQuestions: 100,
+        setSize: 50,
+        setCount: 2,
+        setMinutes: 38,
+        fullMinutes: 75,
+        breakMinutes: 5,
+        label: "分割演習：50問 × 2セットに分割",
+        description: "Reading 100問想定の演習を前半・後半に分けて解けます（OFF時は100問・75分通し）。",
+      },
+      trademarkNote: "TOEIC® は Educational Testing Service (ETS) の登録商標です。本アプリは ETS の承認または提携を受けたものではありません。",
+      isBuiltin: true,
+    },
+    {
+      id: "marketing",
+      shortCode: "MKT",
+      name: "マーケティング検定 試験対策",
+      subtitle: "環境分析・STP・4P・消費者行動・デジタル",
+      kicker: "オリジナル演習サンプル ＋ 自作問題パック対応（非公式）",
+      description:
+        "環境分析・調査・STP・マーケティングミックス（4P/4C）・デジタルマーケティングを網羅的に演習できます。自作問題集や企業事例のメモを取り込んで弱点補強に活用できます。",
+      accent: "amber",
+      passThreshold: 70,
+      partLabel: "区分",
+      domainLabel: "領域",
+      domains: [
+        { key: "Analysis", label: "環境分析・調査" },
+        { key: "STP", label: "STP・消費者行動" },
+        { key: "Mix", label: "4P・価格・流通" },
+        { key: "Digital", label: "デジタル・ブランド" },
+      ],
+      approachLabel: "問題タイプ",
+      approaches: [
+        { key: "基礎理論", label: "基礎理論" },
+        { key: "ケース応用", label: "ケース応用" },
+        { key: "指標計算", label: "指標計算" },
+      ],
+      limits: [5, 10, 20, 30, 60],
+      timerPresets: [15, 30, 45, 60],
+      defaultTimerMinutes: 30,
+      mockSplit: {
+        enabledByDefault: false,
+        totalQuestions: 60,
+        setSize: 30,
+        setCount: 2,
+        setMinutes: 30,
+        fullMinutes: 60,
+        breakMinutes: 5,
+        label: "分割演習：30問 × 2セットに分割",
+        description: "60問の演習を前半30問・後半30問に分割して進められます。",
+      },
+      trademarkNote: "マーケティング検定は公益社団法人日本マーケティング協会が実施する検定試験です。本アプリは同協会とは一切関係のない非公式の学習ツールです。",
+      isBuiltin: true,
+    },
+  ];
+
+  const root = typeof window !== "undefined" ? window : globalThis;
+  root.MULTI_EXAM_PALETTES = ACCENT_PALETTES;
+  root.MULTI_EXAM_BUILTINS = BUILTIN_EXAMS;
+})();

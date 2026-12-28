@@ -1,0 +1,32 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# Personal / legacy / copyrighted question datasets (NEVER commit)
+questions.js
+textbook_questions.js
+pmp-iphone-pwa.zip
+pmp-quiz-standalone.html
+GASオールインワン版/
+local-packs/
+private-data/
+backup-*.json
+multiexam-backup-*.json
+
+# Node / temporary artifacts
+node_modules/
+npm-debug.log*
+dist/
+coverage/
+tmp/

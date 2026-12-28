@@ -1,0 +1,51 @@
+{
+  "examId": "it-passport",
+  "setId": "20261229_my_set",
+  "setLabel": "2026/12/29 自作確認テスト",
+  "title": "ITパスポート 自作確認テスト",
+  "author": "Your Name / Handle",
+  "source": "自作ノート",
+  "license": "Private / CC BY 4.0",
+  "copyrightNote": "第三者の市販問題集・公式過去問を無断公開しないでください。",
+  "questions": [
+    {
+      "id": "q1",
+      "num": 1,
+      "part": "A",
+      "domain": "Technology",
+      "domainJa": "テクノロジ系",
+      "approach": "用語・知識",
+      "tag": "HTTP / HTTPS",
+      "type": "single",
+      "stem": "WebブラウザとWebサーバ間の通信を暗号化するプロトコルはどれか？",
+      "choices": {
+        "A": "HTTP",
+        "B": "HTTPS",
+        "C": "FTP",
+        "D": "Telnet"
+      },
+      "answer": "B",
+      "exp": "【解説】\nHTTPS は HTTP over TLS により通信内容を暗号化し、盗聴や改ざんを防ぎます。"
+    },
+    {
+      "id": "q2",
+      "num": 2,
+      "part": "A",
+      "domain": "Strategy",
+      "domainJa": "ストラテジ系",
+      "approach": "事例・活用",
+      "tag": "複数選択サンプル",
+      "type": "multi",
+      "selectCount": 2,
+      "stem": "クラウドサービス（IaaS）利用の主なメリットを2つ選んでください。",
+      "choices": {
+        "A": "物理サーバの調達期間を短縮できる",
+        "B": "OSのパッチ適用責任が一切不要になる",
+        "C": "負荷に応じてリソースを柔軟に増減しやすい",
+        "D": "インターネット接続なしでどこからでも管理できる"
+      },
+      "answer": ["A", "C"],
+      "exp": "【解説】\nIaaSは迅速な調達と伸縮性がメリットです。OS管理は利用者責任となります。"
+    }
+  ]
+}

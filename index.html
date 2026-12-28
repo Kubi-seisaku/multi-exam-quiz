@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="PMP・ITパスポート・統計検定・TOEIC L&amp;R・マーケティング検定など複数の資格試験に対応。自作問題パック（JSON/CSV/Markdown）対応・ローカル完結型のマルチ問題集PWAアプリ。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MultiExam" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F6F5F1" id="meta-theme-color" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>MultiExam Studio — マルチ資格・検定 問題演習アプリ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar" id="top-bar">
+      <div class="top-bar-inner">
+        <div class="top-bar-left">
+          <button type="button" id="btn-home" class="brand-btn" aria-label="ホームへ戻る">
+            <span class="brand-mark" id="brand-mark" aria-hidden="true">ME</span>
+            <span class="brand-text">
+              <span class="brand-title" id="brand-title">MultiExam Studio</span>
+              <span class="brand-sub" id="brand-sub-count">マルチ資格・検定演習</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="top-bar-center" id="header-progress-wrap" hidden>
+          <span class="set-pill" id="header-set-badge" hidden>Set 1/3</span>
+          <span class="progress-counter" id="header-counter">1 / 12</span>
+          <span class="timer-badge" id="header-timer" aria-live="off">00:00</span>
+        </div>
+
+        <div class="top-bar-right">
+          <button type="button" id="btn-open-palette" class="icon-btn mobile-only" hidden aria-label="問題一覧を開く">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span class="btn-label-sm">一覧</span>
+          </button>
+          <button type="button" id="btn-open-data" class="icon-btn" aria-label="データ管理・プライバシー・権利表記" title="データ管理・規約">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </button>
+          <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="カラーテーマを切り替え" title="ライト / ダーク切替">
+            <svg id="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="top-progress-track" id="top-progress-track" hidden>
+        <div class="top-progress-fill" id="top-progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Main Viewport -->
+    <main class="main-container">
+      <!-- Shown ONLY if JavaScript cannot execute -->
+      <div id="js-blocked-warning" class="alert-banner alert-warn banner-spaced">
+        <strong>ブラウザで開いてください</strong>
+        <p class="banner-text">
+          現在お使いのビューアーでは JavaScript が制限されているため、アプリが動作しません。Safari / Chrome 等のブラウザから開いてください。
+        </p>
+      </div>
+
+      <!-- Runtime error banner -->
+      <div id="runtime-error-banner" class="alert-banner alert-error banner-spaced" hidden>
+        <strong>エラーが発生しました</strong>
+        <p id="runtime-error-msg" class="banner-text"></p>
+      </div>
+
+      <!-- SCREEN 1: HOME / SETUP -->
+      <section id="screen-home" class="screen active" aria-labelledby="home-title">
+        <div class="home-layout">
+          <!-- Exam Selector Strip -->
+          <div class="exam-switcher-panel">
+            <div class="exam-switcher-head">
+              <span class="exam-switcher-label">学習する資格・試験を選択</span>
+              <button type="button" id="btn-add-exam" class="btn btn-secondary btn-sm">＋ 試験を追加</button>
+            </div>
+            <div id="exam-tabs" class="exam-tabs" role="tablist" aria-label="資格・試験一覧"></div>
+          </div>
+
+          <!-- Active Exam Hero -->
+          <div class="hero-card">
+            <div class="hero-head-row">
+              <p class="hero-kicker" id="hero-kicker">オリジナル演習サンプル ＋ 自作問題パック対応（非公式）</p>
+              <button type="button" id="btn-delete-custom-exam" class="btn btn-ghost btn-sm danger-text" hidden>
+                このカスタム試験を削除
+              </button>
+            </div>
+            <h1 id="home-title" class="hero-title">MultiExam Studio</h1>
+            <p class="hero-desc" id="hero-desc-text"></p>
+            <div class="spec-grid">
+              <div class="spec-item">
+                <span class="spec-label">収録データ（この試験）</span>
+                <span class="spec-value" id="spec-total-summary">-</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">出題領域</span>
+                <span class="spec-value" id="spec-domains-summary">-</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">プライバシー設計</span>
+                <span class="spec-value">端末ローカル完結（外部送信なし）</span>
+              </div>
+            </div>
+            <p class="trademark-note" id="hero-trademark-note"></p>
+          </div>
+
+          <!-- Resume Banner -->
+          <div id="resume-banner" class="resume-banner" hidden>
+            <div class="resume-info">
+              <strong class="resume-title">中断したセッションがあります</strong>
+              <span id="resume-meta" class="resume-meta"></span>
+            </div>
+            <div class="resume-actions">
+              <button type="button" id="btn-resume-session" class="btn btn-primary btn-sm">続きから再開</button>
+              <button type="button" id="btn-discard-session" class="btn btn-ghost btn-sm">破棄</button>
+            </div>
+          </div>
+
+          <!-- Study History Summary (per exam) -->
+          <div class="stats-strip" id="home-stats-strip">
+            <div class="stat-box">
+              <span class="stat-num" id="stat-attempts">0</span>
+              <span class="stat-lbl">完了回数</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="stat-best">--%</span>
+              <span class="stat-lbl">最高正答率</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="stat-wrong-count">0</span>
+              <span class="stat-lbl">要復習</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num" id="stat-flag-count">0</span>
+              <span class="stat-lbl">フラグ付き</span>
+            </div>
+          </div>
+
+          <!-- Setup Controls -->
+          <div class="setup-grid">
+            <!-- Left Column: Pack Scope & Study Mode -->
+            <div class="panel">
+              <h2 class="panel-title">1. 問題セット・学習モード</h2>
+
+              <div class="filter-group">
+                <span class="filter-label">問題セット範囲</span>
+                <div class="chip-row" data-filter-group="examScope">
+                  <button type="button" class="chip active" data-value="all">すべてミックス</button>
+                  <button type="button" class="chip" data-value="latest">最新セット</button>
+                  <button type="button" class="chip" data-value="single">セットを指定</button>
+                </div>
+                <div id="single-exam-select-wrap" class="select-wrap" hidden>
+                  <label for="select-exam-date" class="sr-only">問題セットを選択</label>
+                  <select id="select-exam-date" class="form-select"></select>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-label">出題問題数の上限</span>
+                <div class="chip-row" id="limit-chips" data-filter-group="limit"></div>
+                <p id="limit-auto-note" class="helper-note" hidden></p>
+              </div>
+
+              <!-- Configurable Split Set Option -->
+              <div id="split-set-box" class="three-set-box" hidden>
+                <label class="toggle-item toggle-strong">
+                  <input type="checkbox" id="opt-split-sets" checked />
+                  <span id="split-set-label">セット分割モード</span>
+                </label>
+                <p class="three-set-desc" id="split-set-desc"></p>
+              </div>
+
+              <div class="filter-group no-margin-bottom">
+                <span class="filter-label">学習モード</span>
+                <div class="mode-cards" role="radiogroup" aria-label="学習モード">
+                  <label class="mode-card selected" data-mode="practice">
+                    <input type="radio" name="study-mode" value="practice" checked />
+                    <div class="mode-card-body">
+                      <div class="mode-card-head">
+                        <span class="mode-name">一問一答・演習</span>
+                        <span class="mode-tag">推奨</span>
+                      </div>
+                      <p class="mode-desc">1問ごとに即座に正誤判定と詳しい解説を確認。</p>
+                    </div>
+                  </label>
+                  <label class="mode-card" data-mode="exam">
+                    <input type="radio" name="study-mode" value="exam" />
+                    <div class="mode-card-body">
+                      <div class="mode-card-head">
+                        <span class="mode-name">本番形式・模試</span>
+                      </div>
+                      <p class="mode-desc">全問回答後に一括採点。見直しフラグ・タイマー対応。</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Dynamic Filters & Options -->
+            <div class="panel">
+              <h2 class="panel-title">2. 絞り込み・タイマー・オプション</h2>
+
+              <div class="filter-group" id="domain-filter-group">
+                <span class="filter-label" id="domain-filter-label">出題領域</span>
+                <div class="chip-row" id="domain-chips" data-filter-group="domain"></div>
+              </div>
+
+              <div class="filter-group" id="approach-filter-group">
+                <span class="filter-label" id="approach-filter-label">出題タイプ</span>
+                <div class="chip-row" id="approach-chips" data-filter-group="approach"></div>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-label">復習フィルター</span>
+                <div class="chip-row" data-filter-group="review">
+                  <button type="button" class="chip active" data-value="all">指定なし</button>
+                  <button type="button" class="chip" data-value="wrong" id="chip-filter-wrong">要復習のみ (0)</button>
+                  <button type="button" class="chip" data-value="flagged" id="chip-filter-flagged">フラグのみ (0)</button>
+                </div>
+              </div>
+
+              <div class="filter-group timer-config-group">
+                <span class="filter-label">タイマー設定</span>
+                <div class="chip-row" data-filter-group="timerMode">
+                  <button type="button" class="chip active" data-value="up">カウントアップ</button>
+                  <button type="button" class="chip" data-value="down">カウントダウン</button>
+                  <button type="button" class="chip" data-value="off">非表示</button>
+                </div>
+                <div id="timer-countdown-config" class="timer-countdown-config" hidden>
+                  <div class="chip-row timer-preset-row" id="timer-preset-chips" data-filter-group="timerPreset"></div>
+                  <div class="custom-minutes-row">
+                    <label for="input-timer-minutes" id="label-timer-minutes" class="custom-min-label">制限時間（分）：</label>
+                    <input type="number" id="input-timer-minutes" class="form-input custom-min-input" min="1" max="600" step="1" value="30" inputmode="numeric" />
+                    <span class="custom-min-unit">分</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="options-row">
+                <label class="toggle-item">
+                  <input type="checkbox" id="opt-shuffle-questions" />
+                  <span>問題順をシャッフル</span>
+                </label>
+                <label class="toggle-item">
+                  <input type="checkbox" id="opt-shuffle-choices" />
+                  <span>選択肢の順番をシャッフル（解説内の記号も自動追従）</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-action-bar">
+            <button type="button" id="btn-start-quiz" class="btn btn-primary btn-lg start-btn">
+              この条件で開始する
+            </button>
+            <button type="button" id="btn-reset-history" class="btn btn-ghost btn-sm" title="現在の試験の学習履歴・復習データをリセット">
+              この試験の学習履歴をリセット
+            </button>
+          </div>
+
+          <!-- Importer & Pack Manager -->
+          <details class="panel importer-details" id="importer-details">
+            <summary class="importer-summary">
+              <span>問題パックの追加・管理（JSON / CSV / Markdown / 個人用Drive同期）</span>
+              <span class="summary-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="importer-body">
+              <div class="alert-banner alert-warn importer-copyright-note">
+                <strong>著作権に関するお願い</strong>
+                <p class="banner-text">
+                  取り込んだ問題はお使いの端末内（IndexedDB）のみに保存され、外部サーバーへは送信されません。市販テキスト・公式過去問など第三者の著作物を許可なく公開・再配布しないでください。
+                </p>
+              </div>
+
+              <div class="importer-section">
+                <h3 class="importer-h3">現在この試験に登録されている問題パック</h3>
+                <div id="pack-list" class="pack-list"></div>
+              </div>
+
+              <div class="importer-section">
+                <h3 class="importer-h3">方法A：ファイルから読み込み（.json / .csv / .md / .txt）</h3>
+                <p class="importer-hint">
+                  上限10 MB・1ファイル5,000問まで。JSONは <code>docs/sample-pack-template.json</code> 形式、CSVは <code>stem, A, B, C, D, answer, exp</code> 列に対応しています。
+                </p>
+                <div class="importer-row">
+                  <input type="file" id="input-import-files" accept=".json,.csv,.md,.txt,application/json,text/csv,text/markdown,text/plain" multiple class="file-input" />
+                </div>
+              </div>
+
+              <div class="importer-section">
+                <h3 class="importer-h3">方法B：テキストをコピー＆ペーストして追加</h3>
+                <div class="importer-paste-grid">
+                  <input type="text" id="input-import-title" class="form-input" placeholder="セット名（例：自作確認テスト_20261229）" />
+                  <textarea id="input-import-text" class="form-textarea" rows="5" placeholder="JSON / Markdown / テキスト形式の問題データをここに貼り付け..."></textarea>
+                  <button type="button" id="btn-import-paste" class="btn btn-secondary btn-sm">現在の試験に取り込む</button>
+                </div>
+              </div>
+
+              <div class="importer-section">
+                <h3 class="importer-h3">方法C（上級者・自分専用）：Google Apps Script 同期</h3>
+                <p class="importer-hint">
+                  ご自身の Google Drive にある自作問題フォルダを同期できます。セキュリティ保護のため <code>https://script.google.com/macros/s/...</code> のURLのみ許可され、APIキーやトークンは端末に保存されません。
+                </p>
+                <div class="importer-paste-grid">
+                  <input type="url" id="input-gas-url" class="form-input" placeholder="https://script.google.com/macros/s/...../exec" autocomplete="off" />
+                  <input type="password" id="input-gas-token" class="form-input" placeholder="共有シークレットトークン（任意・端末には保存しません）" autocomplete="off" />
+                  <label class="toggle-item">
+                    <input type="checkbox" id="opt-auto-sync" />
+                    <span>起動時に新着を自動チェックする（トークン不要設定の場合のみ）</span>
+                  </label>
+                  <div class="gas-btn-row">
+                    <button type="button" id="btn-save-sync-gas" class="btn btn-primary btn-sm">URLを保存して同期</button>
+                    <button type="button" id="btn-clear-sync-gas" class="btn btn-ghost btn-sm">同期URLを削除</button>
+                  </div>
+                </div>
+                <p class="importer-hint">
+                  安全なデプロイ用テンプレートはリポジトリ内の <code>gas/Code.gs</code> に収録しています（フォルダIDのハードコード排除・任意フォルダ参照防止・トークン検証対応）。
+                </p>
+              </div>
+
+              <div id="import-status" class="import-status" hidden></div>
+            </div>
+          </details>
+
+          <footer class="app-footer">
+            <div class="footer-links">
+              <button type="button" id="btn-footer-privacy" class="footer-link-btn">プライバシー・データ管理</button>
+              <button type="button" id="btn-footer-legal" class="footer-link-btn">著作権・商標・免責事項</button>
+            </div>
+            <p class="footer-copy">© 2026 Kubi製作所 ・ MultiExam Studio（MIT License / 収録サンプル問題はオリジナル作成）</p>
+          </footer>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: QUIZ -->
+      <section id="screen-quiz" class="screen" aria-label="問題解答画面" hidden>
+        <div class="quiz-workspace">
+          <div class="quiz-main">
+            <article class="question-card" id="question-card">
+              <div class="q-meta-row">
+                <div class="q-badges">
+                  <span class="badge badge-exam" id="q-badge-exam">サンプル</span>
+                  <span class="badge badge-part" id="q-badge-domain">領域</span>
+                  <span class="badge badge-approach" id="q-badge-approach">形式</span>
+                </div>
+                <button type="button" id="btn-flag-question" class="flag-btn" aria-pressed="false" aria-label="この問題にフラグを付ける">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                    <line x1="4" y1="22" x2="4" y2="15"></line>
+                  </svg>
+                  <span id="flag-btn-text">見直しフラグ</span>
+                </button>
+              </div>
+
+              <div class="q-heading-row">
+                <span class="q-number" id="q-number-label">第1問</span>
+                <span class="q-topic-tag" id="q-topic-tag"></span>
+              </div>
+
+              <div class="q-passage" id="q-passage" hidden></div>
+              <div class="q-stem" id="q-stem"></div>
+
+              <div class="choice-instruction" id="q-instruction" hidden></div>
+              <div class="choices-list" id="choices-list" role="radiogroup" aria-label="解答選択肢"></div>
+              <div class="match-container" id="match-container" hidden></div>
+
+              <div class="q-inline-actions" id="q-inline-actions">
+                <button type="button" id="btn-inline-prev" class="btn btn-secondary desktop-only">← 前の問題</button>
+                <button type="button" id="btn-check-answer" class="btn btn-primary btn-inline-main" disabled>
+                  解答を確定して解説を見る
+                </button>
+                <button type="button" id="btn-inline-next" class="btn btn-primary desktop-only">次の問題へ →</button>
+              </div>
+
+              <div class="explanation-box" id="explanation-box" hidden>
+                <div class="exp-verdict" id="exp-verdict"></div>
+                <div class="exp-body" id="exp-body"></div>
+                <div class="exp-source" id="exp-source" hidden></div>
+                <div class="exp-next-wrap">
+                  <button type="button" id="btn-exp-next" class="btn btn-primary btn-block">次の問題へ →</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tablet Landscape / Desktop Sticky Sidebar -->
+          <aside class="quiz-sidebar" id="quiz-sidebar" aria-label="問題ナビゲーター">
+            <div class="sidebar-card">
+              <div class="sidebar-head">
+                <div>
+                  <div class="sidebar-mode-label" id="sidebar-mode-label">演習モード</div>
+                  <div class="sidebar-progress-text" id="sidebar-progress-text">回答済み 0 / 12</div>
+                </div>
+                <div class="sidebar-timer" id="sidebar-timer">00:00</div>
+              </div>
+
+              <div id="sidebar-palette-pager" class="palette-pager" hidden></div>
+              <div class="palette-grid" id="sidebar-palette-grid"></div>
+
+              <div class="palette-legend">
+                <span class="legend-item"><i class="dot dot-current"></i>現在</span>
+                <span class="legend-item"><i class="dot dot-answered"></i>回答済</span>
+                <span class="legend-item"><i class="dot dot-flagged"></i>フラグ</span>
+              </div>
+
+              <div class="sidebar-footer-actions">
+                <button type="button" id="btn-sidebar-finish" class="btn btn-primary btn-block">
+                  採点して結果を見る
+                </button>
+                <button type="button" id="btn-sidebar-exit" class="btn btn-ghost btn-sm btn-block">
+                  トップに戻る（自動保存）
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Sticky Bottom Bar (Mobile & Tablet Portrait) -->
+        <nav class="bottom-bar" id="quiz-bottom-bar" aria-label="問題移動コントロール">
+          <button type="button" id="btn-prev" class="btn btn-secondary bottom-nav-btn">← 前へ</button>
+          <button type="button" id="btn-bottom-primary" class="btn btn-primary bottom-primary-btn">次へ →</button>
+          <button type="button" id="btn-bottom-finish" class="btn btn-accent bottom-finish-btn">採点</button>
+        </nav>
+      </section>
+
+      <!-- SCREEN 2.5: SET BREAK -->
+      <section id="screen-break" class="screen" aria-label="セット間休憩画面" hidden>
+        <div class="break-layout">
+          <div class="panel break-card">
+            <span class="set-pill" id="break-badge">セット 1 完了</span>
+            <h2 class="break-title" id="break-title">セットが完了しました</h2>
+            <p class="break-sub" id="break-summary"></p>
+
+            <div class="break-timer-box">
+              <div class="break-timer-label" id="break-timer-label">休憩タイマー（任意）</div>
+              <div class="break-timer-val" id="break-timer-display">10:00</div>
+              <button type="button" id="btn-break-timer-toggle" class="btn btn-secondary btn-sm">休憩タイマーを開始</button>
+            </div>
+
+            <p class="break-warning">※次のセットへ進むと、完了したセットの解答はロックされ変更できなくなります。</p>
+
+            <div class="break-actions">
+              <button type="button" id="btn-break-review-set" class="btn btn-secondary">← このセットを見直す</button>
+              <button type="button" id="btn-break-next-set" class="btn btn-primary btn-lg">次のセットを開始 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: RESULTS & REVIEW -->
+      <section id="screen-results" class="screen" aria-label="採点結果と復習" hidden>
+        <div class="results-layout">
+          <div class="score-hero-card">
+            <div class="score-main">
+              <div class="score-ring-wrap">
+                <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="score-ring-bg" cx="60" cy="60" r="52"></circle>
+                  <circle class="score-ring-fg" id="score-ring-fg" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div class="score-ring-text">
+                  <span class="score-pct" id="res-pct">0%</span>
+                  <span class="score-frac" id="res-frac">0 / 12</span>
+                </div>
+              </div>
+              <div class="score-summary">
+                <span class="score-status-pill" id="res-status-pill">判定中</span>
+                <h2 class="score-headline" id="res-headline">お疲れさまでした！</h2>
+                <p class="score-sub" id="res-sub-meta">所要時間 00:00</p>
+                <div class="score-cta-row">
+                  <button type="button" id="btn-retry-wrong" class="btn btn-primary btn-sm" hidden>間違えた問題だけ復習</button>
+                  <button type="button" id="btn-retry-same" class="btn btn-secondary btn-sm">同じ条件で再挑戦</button>
+                  <button type="button" id="btn-res-home" class="btn btn-ghost btn-sm">設定画面へ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="breakdown-sets-card" hidden>
+            <h3 class="panel-title">セット別スコア</h3>
+            <div id="breakdown-sets" class="bars-stack"></div>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="panel">
+              <h3 class="panel-title" id="breakdown-domain-title">領域別スコア</h3>
+              <div id="breakdown-domain" class="bars-stack"></div>
+            </div>
+            <div class="panel">
+              <h3 class="panel-title" id="breakdown-approach-title">出題タイプ別スコア</h3>
+              <div id="breakdown-approach" class="bars-stack"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="review-header">
+              <h3 class="panel-title">全問レビュー・解説</h3>
+              <div class="chip-row" id="review-filter-tabs">
+                <button type="button" class="chip active" data-review-filter="all">すべて</button>
+                <button type="button" class="chip" data-review-filter="wrong">不正解・未回答</button>
+                <button type="button" class="chip" data-review-filter="flagged">フラグ付き</button>
+              </div>
+            </div>
+            <div id="review-list" class="review-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile / Tablet Portrait Navigator Drawer -->
+    <div id="palette-drawer-backdrop" class="drawer-backdrop" hidden>
+      <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-header">
+          <div>
+            <h2 id="drawer-title" class="drawer-title">問題一覧・進捗</h2>
+            <p id="drawer-sub" class="drawer-sub">タップして移動できます</p>
+          </div>
+          <button type="button" id="btn-close-drawer" class="icon-btn" aria-label="閉じる">✕</button>
+        </div>
+        <div id="drawer-palette-pager" class="palette-pager" hidden></div>
+        <div class="palette-grid drawer-palette" id="drawer-palette-grid"></div>
+        <div class="palette-legend">
+          <span class="legend-item"><i class="dot dot-current"></i>現在</span>
+          <span class="legend-item"><i class="dot dot-answered"></i>回答済</span>
+          <span class="legend-item"><i class="dot dot-flagged"></i>フラグ</span>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" id="btn-drawer-finish" class="btn btn-primary btn-block">採点して結果を見る</button>
+          <button type="button" id="btn-drawer-exit" class="btn btn-ghost btn-block">トップへ戻る（自動保存）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Exam Creator Modal -->
+    <div id="custom-exam-modal-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-wide" role="dialog" aria-modal="true" aria-labelledby="custom-exam-modal-title">
+        <div class="modal-head">
+          <h2 id="custom-exam-modal-title" class="modal-title">新しい試験・資格を追加</h2>
+          <button type="button" id="btn-close-custom-exam" class="icon-btn" aria-label="閉じる">✕</button>
+        </div>
+        <form id="form-custom-exam" class="modal-form">
+          <div class="form-row-2">
+            <div>
+              <label for="ce-name" class="filter-label">試験名（必須）</label>
+              <input type="text" id="ce-name" class="form-input" maxlength="60" placeholder="例：基本情報技術者 / 簿記2級" required />
+            </div>
+            <div>
+              <label for="ce-short" class="filter-label">アイコン略称（最大4文字）</label>
+              <input type="text" id="ce-short" class="form-input" maxlength="4" placeholder="例：FE / 簿記" />
+            </div>
+          </div>
+          <div>
+            <label for="ce-desc" class="filter-label">説明文</label>
+            <input type="text" id="ce-desc" class="form-input" maxlength="200" placeholder="例：午前・午後対策の自作問題演習" />
+          </div>
+          <div class="form-row-2">
+            <div>
+              <label for="ce-accent" class="filter-label">テーマカラー</label>
+              <select id="ce-accent" class="form-select"></select>
+            </div>
+            <div>
+              <label for="ce-pass" class="filter-label">合格基準の目安（%）</label>
+              <input type="number" id="ce-pass" class="form-input" min="1" max="100" value="70" />
+            </div>
+          </div>
+          <div>
+            <label for="ce-domains" class="filter-label">出題領域（カンマ区切り）</label>
+            <input type="text" id="ce-domains" class="form-input" placeholder="例：理論, 計算, 法規, 応用" />
+          </div>
+          <div>
+            <label for="ce-approaches" class="filter-label">出題タイプ / タグ（カンマ区切り・任意）</label>
+            <input type="text" id="ce-approaches" class="form-input" placeholder="例：基礎知識, 事例問題, 計算" />
+          </div>
+          <p id="ce-error" class="form-error" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="btn-cancel-custom-exam" class="btn btn-secondary">キャンセル</button>
+            <button type="submit" class="btn btn-primary">追加して開く</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Data Management, Privacy & Legal Modal -->
+    <div id="data-modal-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-wide" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+        <div class="modal-head">
+          <h2 id="data-modal-title" class="modal-title">データ管理・プライバシー・権利表記</h2>
+          <button type="button" id="btn-close-data-modal" class="icon-btn" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-scroll-body">
+          <div class="info-section">
+            <h3 class="info-h3">プライバシー保護（ローカル完結設計）</h3>
+            <ul class="info-list">
+              <li>学習履歴・フラグ・カスタム試験・追加した問題パックは、すべてお使いのブラウザ内（<code>localStorage</code> / <code>IndexedDB</code>）のみに保存されます。</li>
+              <li>アクセス解析・広告トラッキング・外部フォント/CDN・Cookieによる個人追跡は一切行っていません。</li>
+              <li>任意で Google Apps Script 同期を設定した場合のみ、ご自身で指定した URL へ直接通信します（APIキーやトークンはブラウザに保存しません）。</li>
+            </ul>
+          </div>
+
+          <div class="info-section">
+            <h3 class="info-h3">バックアップ・データ消去（ポータビリティ / 削除権）</h3>
+            <div class="data-btn-grid">
+              <button type="button" id="btn-export-backup" class="btn btn-secondary btn-sm">全データをJSONで書き出し</button>
+              <label class="btn btn-secondary btn-sm file-btn-label">
+                バックアップJSONから復元
+                <input type="file" id="input-restore-backup" accept=".json,application/json" hidden />
+              </label>
+              <button type="button" id="btn-clear-current-exam" class="btn btn-ghost btn-sm danger-text">現在の試験データを消去</button>
+              <button type="button" id="btn-clear-all-data" class="btn btn-ghost btn-sm danger-text">全データを完全初期化</button>
+            </div>
+            <p id="data-modal-status" class="import-status" hidden></p>
+          </div>
+
+          <div class="info-section">
+            <h3 class="info-h3">著作権について</h3>
+            <p class="info-text">
+              本アプリに初期収録されている各試験のサンプル問題（各12問・計60問）は、すべて本プロジェクトのために独自に作成したオリジナル問題です。市販書籍・予備校教材・公式過去問からの転載は含みません。ユーザーが外部から取り込む問題データについては、ご自身の学習利用の範囲かつ適法に取得・作成されたデータのみをご利用ください。
+            </p>
+          </div>
+
+          <div class="info-section">
+            <h3 class="info-h3">商標表記・免責事項</h3>
+            <ul class="info-list">
+              <li>PMP®・PMBOK®・PMI® は米国 Project Management Institute, Inc. の登録商標です。</li>
+              <li>ITパスポート試験は独立行政法人情報処理推進機構（IPA）が実施する国家試験です。</li>
+              <li>「統計検定」は一般財団法人統計質保証推進協会の登録商標です。</li>
+              <li>TOEIC® は Educational Testing Service (ETS) の登録商標です。</li>
+              <li>マーケティング検定は公益社団法人日本マーケティング協会が実施する検定試験です。</li>
+              <li>本アプリは上記各団体とは一切関係のない非公式ツールです。収録内容の正確性や試験合格を保証するものではなく、最新の出題範囲・要項は各公式機関でご確認ください。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal-backdrop" class="modal-backdrop" hidden>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title" class="modal-title">確認</h2>
+        <p id="modal-message" class="modal-message"></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-modal-cancel" class="btn btn-secondary">キャンセル</button>
+          <button type="button" id="btn-modal-ok" class="btn btn-primary">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/exams.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/samples/pmp.js"></script>
+  <script src="js/samples/it-passport.js"></script>
+  <script src="js/samples/stats.js"></script>
+  <script src="js/samples/toeic.js"></script>
+  <script src="js/samples/marketing.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "MultiExam Studio — マルチ資格・検定問題集",
+  "short_name": "MultiExam",
+  "description": "PMP・ITパスポート・統計検定・TOEIC・マーケティング検定など複数の資格試験に対応したローカル完結型・問題演習PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F5F1",
+  "theme_color": "#1E40AF",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

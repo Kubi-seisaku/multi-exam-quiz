@@ -1,0 +1,33 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JS syntax
+        run: |
+          node --check js/exams.js
+          node --check js/parser.js
+          node --check js/storage.js
+          node --check js/app.js
+          node --check sw.js
+          for f in js/samples/*.js; do node --check "$f"; done
+
+      - name: Run automated schema, parser, security, and copyright checks
+        run: node tests/run_tests.mjs
